@@ -24,7 +24,7 @@ class ContentController extends Controller
     {
         $user = $request->user();
 
-        $contents = $user->contents()->with('folder', 'tags', 'license', 'similarContent', 'reviewer')->latest()->paginate(12);
+        $contents = $user->contents()->with('folder', 'tags', 'license', 'similarContent', 'reviewer')->withSoldCount()->latest()->paginate(12);
 
         // Kirim data ke view
         return view('dashboard.content.index', compact('contents'));

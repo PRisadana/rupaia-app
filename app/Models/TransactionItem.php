@@ -86,16 +86,20 @@ class TransactionItem extends Model
         return $this->hasOne(Rating::class);
     }
 
-    public function scopeSuccessfulSalesOf($query, int $sellerId)
+    public function scopeSold($query)
     {
         return $query
-            ->where('seller_id', $sellerId)
             ->whereNotNull('seller_amount')
             ->whereHas('transaction', function ($transaction) {
                 $transaction
                     ->where('status', 'completed')
                     ->where('payment_status', 'success');
             });
+    }
+
+    public function scopeSuccessfulSalesOf($query, int $sellerId)
+    {
+        return $query->where('seller_id', $sellerId)->sold();
     }
 
     public function scopePaidSince($query, ?Carbon $start)

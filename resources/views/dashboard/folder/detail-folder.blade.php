@@ -105,6 +105,9 @@
                             <p class="card-text"> <strong>Rp
                                     {{ number_format($folder->bundle_price, 0, ',', '.') }}</strong>
                             </p>
+                            @if ($folder->is_bundle)
+                                <p class="card-text">Bundle sold: <strong>{{ $folder->sold_count }}</strong> time(s)</p>
+                            @endif
                             <p class="card-text">Status:
                                 @if ($folder->status === 'active')
                                     <span class="badge bg-success">active</span>
@@ -255,6 +258,7 @@
                             <p class="card-text">Folder: {{ $content->folder->folder_name }}</p>
                             <p class="card-text">Visibility Content: {{ $content->visibility }}</p>
                             <p class="card-text"> <strong>Rp {{ number_format($content->price, 0, ',', '.') }}</strong>
+                            <p class="card-text">Sold: <strong>{{ $content->sold_count }}</strong> time(s)</p>
                             </p>
                             <p class="card-text">
                                 Sale Type:

@@ -111,6 +111,18 @@ class Content extends Model
         return $this->belongsTo(User::class, 'reviewed_by');
     }
 
+    public function transactionItems()
+    {
+        return $this->hasMany(TransactionItem::class);
+    }
+
+    public function scopeWithSoldCount($query)
+    {
+        return $query->withCount([
+            'transactionItems as sold_count' => fn($item) => $item->sold(),
+        ]);
+    }
+
     public function scopeCatalog($query)
     {
         return $query->where('visibility', 'public')

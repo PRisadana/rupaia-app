@@ -74,6 +74,7 @@
                         <p class="card-text">Folder: {{ $content->folder->folder_name }}</p>
                         <p class="card-text">Visibility Content: {{ $content->visibility }}</p>
                         <p class="card-text"> <strong>Rp {{ number_format($content->price, 0, ',', '.') }}</strong> </p>
+                        <p class="card-text">Sold: <strong>{{ $content->sold_count }}</strong> time(s)</p>
                         <p class="card-text">
                             Sale Type:
                             @if ($content->sale_type === 'single_sale')

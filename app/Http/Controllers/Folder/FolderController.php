@@ -18,7 +18,7 @@ class FolderController extends Controller
     {
         $user = $request->user();
 
-        $folders = $user->folders()->whereNull('parent_id')->latest()->paginate(12);
+        $folders = $user->folders()->whereNull('parent_id')->withSoldCount()->latest()->paginate(12);
 
         return view('dashboard.folder.index', compact('folders'));
     }
@@ -246,7 +246,7 @@ class FolderController extends Controller
             $queryContents = $user->contents();
         }
 
-        $contents = $queryContents->with('tags')->latest()->paginate(10);
+        $contents = $queryContents->with('tags')->withSoldCount()->latest()->paginate(10);
 
         // Bangun Breadcrumbs
         $breadcrumbs = collect();

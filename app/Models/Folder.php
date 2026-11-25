@@ -67,6 +67,18 @@ class Folder extends Model
         return $this->hasMany(Content::class, 'folder_id');
     }
 
+    public function transactionItems()
+    {
+        return $this->hasMany(TransactionItem::class);
+    }
+
+    public function scopeWithSoldCount($query)
+    {
+        return $query->withCount([
+            'transactionItems as sold_count' => fn($item) => $item->where('item_type', 'bundle')->sold(),
+        ]);
+    }
+
     public function updateVisibilityRecursive(string $visibility): void
     {
         // Update Visibilitas Folder ini
