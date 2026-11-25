@@ -10,6 +10,14 @@ class Folder extends Model
     use Searchable;
 
     public const STATUSES = ['active', 'banned'];
+    public const IMAGE_TYPES = [
+        'photo'        => 'Photo',
+        'illustration' => 'Illustration',
+        'icon'         => 'Icon',
+        'logo'         => 'Logo / Brand',
+        'infographic'  => 'Diagram / Chart / Infographic',
+        'other'        => 'Other'
+    ];
 
     protected $fillable = [
         'seller_id',
@@ -21,7 +29,8 @@ class Folder extends Model
         'is_bundle',
         'bundle_price',
         'allow_individual_sale',
-        'status'
+        'status',
+        'image_type'
     ];
 
     protected function casts(): array

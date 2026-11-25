@@ -60,6 +60,7 @@ class FolderController extends Controller
             'allow_individual_sale' => 'required|boolean',
             'is_bundle' => 'required|boolean',
             'bundle_price' => ['nullable', 'numeric', 'min:0', new WholeRupiah],
+            'image_type' => ['required', Rule::in(array_keys(Folder::IMAGE_TYPES))],
             // 'status' => 'required|in:active,deleted,banned',
         ]);
 
@@ -127,6 +128,7 @@ class FolderController extends Controller
             'allow_individual_sale' => 'nullable|boolean',
             'is_bundle' => 'required|boolean',
             'bundle_price' => ['nullable', 'numeric', 'min:0', new WholeRupiah],
+            'image_type' => ['required', Rule::in(array_keys(Folder::IMAGE_TYPES))],
         ]);
 
         $requestedIsBundle = (int) $validated['is_bundle'] === 1;
@@ -164,7 +166,8 @@ class FolderController extends Controller
                 ? $validated['allow_individual_sale']
                 : true,
             'is_bundle' => $requestedIsBundle,
-            'bundle_price' => $requestedIsBundle ? $validated['bundle_price'] : null
+            'bundle_price' => $requestedIsBundle ? $validated['bundle_price'] : null,
+            'image_type' => $validated['image_type'],
         ];
 
         // update data
@@ -299,6 +302,7 @@ class FolderController extends Controller
             'allow_individual_sale' => 'required|boolean',
             'is_bundle' => 'required|boolean',
             'bundle_price' => ['nullable', 'numeric', 'min:0', new WholeRupiah],
+            'image_type' => ['required', Rule::in(array_keys(Folder::IMAGE_TYPES))],
         ]);
 
         $requestedIsBundle = (int) $validated['is_bundle'] === 1;

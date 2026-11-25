@@ -80,6 +80,22 @@
                         </div>
 
                         <div class="mb-3">
+                            <label for="image_type" class="form-label">Image Type</label>
+                            <select name="image_type" id="image_type"
+                                class="form-select @error('image_type') is-invalid @enderror" required>
+                                @foreach (\App\Models\Folder::IMAGE_TYPES as $value => $label)
+                                    <option value="{{ $value }}"
+                                        {{ old('image_type', $folder->image_type ?? 'photo') === $value ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('image_type')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
                             <label for="visibility" :value="__('Folder Visibility')" class="form-label">Folder
                                 Visibility</label>
                             <select name="visibility" id="visibility"

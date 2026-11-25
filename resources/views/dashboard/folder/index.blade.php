@@ -80,6 +80,11 @@
                             @endif
                         </p>
                         <p class="card-text">
+                            Image Type:
+                            <span
+                                class="badge text-bg-light border">{{ \App\Models\Folder::IMAGE_TYPES[$folder->image_type] ?? 'Photo' }}</span>
+                        </p>
+                        <p class="card-text">
                             Allow Individual Sale:
                             @if ($folder->allow_individual_sale)
                                 <span class="badge bg-success">Yes</span>
