@@ -117,9 +117,6 @@
                                 <option value="private"
                                     {{ old('visibility', $content->visibility) == 'private' ? 'selected' : '' }}>
                                     Private</option>
-                                <option value="by_request"
-                                    {{ old('visibility', $content->visibility) == 'by_request' ? 'selected' : '' }}>
-                                    By Request</option>
                             </select>
                         </div>
 

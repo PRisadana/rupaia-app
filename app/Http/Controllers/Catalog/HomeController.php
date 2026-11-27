@@ -183,4 +183,17 @@ class HomeController extends Controller
 
         return view('dashboard.folder.show-published-folder', compact('folder', 'subfolders', 'contents', 'breadcrumbs', 'hasPurchasableBundleContents', 'ratingSummary'));
     }
+
+    public function showPublishedFolders(User $user)
+    {
+        $folders = $user->folders()
+            ->where('visibility', 'public')
+            ->where('status', 'active')
+            ->whereHas('contents', fn($content) => $content->catalog())
+            ->withCoverPath()
+            ->latest('id')
+            ->paginate(12);
+
+        return view('dashboard.folder.show-author-published-folder', compact('user', 'folders'));
+    }
 }

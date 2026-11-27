@@ -212,4 +212,16 @@ class Folder extends Model
             default        => $query->orderByDesc('created_at')->orderByDesc('id'),
         };
     }
+
+    public function scopeWithCoverPath($query)
+    {
+        return $query->select('folders.*')->addSelect([
+            'cover_path' => Content::query()
+                ->select('path_low_res')
+                ->catalog()
+                ->whereColumn('contents.folder_id', 'folders.id')
+                ->orderBy('contents.id')
+                ->limit(1),
+        ]);
+    }
 }
