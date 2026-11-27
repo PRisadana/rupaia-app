@@ -15,11 +15,15 @@ class ShowcaseController extends Controller
 {
     public function showcaseIndex(Request $request)
     {
-        $user = $request->user();
+        $filters = $request->validate(['q' => ['nullable', 'string', 'max:100']]);
 
-        $showcaseItems = $user->showcaseItems()->with('content')->latest()->paginate(12);
+        $showcaseItems = $request->user()->showcaseItems()
+            ->with('content')
+            ->search($filters['q'] ?? null, ['description'])
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
 
-        // Kirim data ke view
         return view('dashboard.showcase.index', compact('showcaseItems'));
     }
 

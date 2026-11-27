@@ -19,6 +19,14 @@ class Folder extends Model
         'other'        => 'Other'
     ];
 
+    public const SORT_OPTIONS = [
+        'newest'       => 'Newest',
+        'oldest'       => 'Oldest',
+        'price_asc'    => 'Price: low to high',
+        'price_desc'   => 'Price: high to low',
+        'best_selling' => 'Best selling',
+    ];
+
     protected $fillable = [
         'seller_id',
         'parent_id',
@@ -192,5 +200,16 @@ class Folder extends Model
             ->when($filters['seller'] ?? null, fn($query, $id) => $query->where('seller_id', $id))
             ->when(isset($filters['min_price']), fn($query) => $query->where('bundle_price', '>=', $filters['min_price']))
             ->when(isset($filters['max_price']), fn($query) => $query->where('bundle_price', '<=', $filters['max_price']));
+    }
+
+    public function scopeApplySort($query, ?string $sort)
+    {
+        return match ($sort) {
+            'oldest'       => $query->orderBy('created_at')->orderBy('id'),
+            'price_asc'    => $query->orderByRaw('bundle_price IS NULL')->orderBy('bundle_price')->orderByDesc('id'),
+            'price_desc'   => $query->orderByRaw('bundle_price IS NULL')->orderByDesc('bundle_price')->orderByDesc('id'),
+            'best_selling' => $query->orderByDesc('sold_count')->orderByDesc('id'),
+            default        => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
     }
 }

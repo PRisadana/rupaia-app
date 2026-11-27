@@ -22,11 +22,19 @@ class ContentController extends Controller
 {
     public function index(Request $request)
     {
-        $user = $request->user();
+        $filters = $request->validate([
+            'q'    => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(array_keys(Content::SORT_OPTIONS))],
+        ]);
 
-        $contents = $user->contents()->with('folder', 'tags', 'license', 'similarContent', 'reviewer')->withSoldCount()->latest()->paginate(12);
+        $contents = $request->user()->contents()
+            ->with('folder', 'tags', 'license', 'similarContent', 'reviewer')
+            ->withSoldCount()
+            ->search($filters['q'] ?? null, ['content_title', 'content_description'])
+            ->applySort($filters['sort'] ?? null)
+            ->paginate(12)
+            ->withQueryString();
 
-        // Kirim data ke view
         return view('dashboard.content.index', compact('contents'));
     }
 

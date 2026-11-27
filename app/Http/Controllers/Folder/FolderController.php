@@ -14,11 +14,21 @@ use App\Http\Controllers\Controller;
 
 class FolderController extends Controller
 {
-    public function index(Request $request, Folder $folder)
+    public function index(Request $request)
     {
-        $user = $request->user();
+        $filters = $request->validate([
+            'q'    => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(array_keys(Folder::SORT_OPTIONS))],
+        ]);
 
-        $folders = $user->folders()->whereNull('parent_id')->withSoldCount()->latest()->paginate(12);
+        $folders = $request->user()->folders()
+            ->whereNull('parent_id')
+            ->with('license')
+            ->withSoldCount()
+            ->search($filters['q'] ?? null, ['folder_name', 'folder_description'])
+            ->applySort($filters['sort'] ?? null)
+            ->paginate(12)
+            ->withQueryString();
 
         return view('dashboard.folder.index', compact('folders'));
     }

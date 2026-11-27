@@ -13,6 +13,14 @@ class Content extends Model
     use HasFactory;
     use Searchable;
 
+    public const SORT_OPTIONS = [
+        'newest'       => 'Newest',
+        'oldest'       => 'Oldest',
+        'price_asc'    => 'Price: low to high',
+        'price_desc'   => 'Price: high to low',
+        'best_selling' => 'Best selling',
+    ];
+
     protected $fillable = [
         'seller_id',
         'folder_id',
@@ -159,5 +167,16 @@ class Content extends Model
                         ->orWhereHas('user', fn($seller) => $seller->search($keyword, ['name']));
                 });
             });
+    }
+
+    public function scopeApplySort($query, ?string $sort)
+    {
+        return match ($sort) {
+            'oldest'       => $query->orderBy('created_at')->orderBy('id'),
+            'price_asc'    => $query->orderBy('price')->orderByDesc('id'),
+            'price_desc'   => $query->orderByDesc('price')->orderByDesc('id'),
+            'best_selling' => $query->orderByDesc('sold_count')->orderByDesc('id'),
+            default        => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
     }
 }
