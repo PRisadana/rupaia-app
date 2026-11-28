@@ -2,7 +2,7 @@
 
 @section('content')
     @php
-        $filterKeys = ['type', 'tag', 'license', 'seller', 'sale_type', 'min_price', 'max_price'];
+        $filterKeys = ['type', 'tag', 'license', 'seller', 'sale_type', 'min_price', 'max_price', 'image_type'];
         $hasPanelFilter = collect($filterKeys)->contains(fn($key) => request()->filled($key));
         $hasSearch = $hasPanelFilter || request()->filled('q');
     @endphp
@@ -102,6 +102,17 @@
                             <option value="">All modes</option>
                             <option value="single_sale" @selected(request('sale_type') === 'single_sale')>Single Sale</option>
                             <option value="multi_sale" @selected(request('sale_type') === 'multi_sale')>Multi Sale</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label for="filter_image_type" class="form-label">Image type</label>
+                        <select id="filter_image_type" name="image_type" form="catalogForm" class="form-select">
+                            <option value="">All types</option>
+                            @foreach (\App\Models\Folder::IMAGE_TYPES as $value => $label)
+                                <option value="{{ $value }}" @selected(request('image_type') === $value)>{{ $label }}
+                                </option>
+                            @endforeach
                         </select>
                     </div>
 

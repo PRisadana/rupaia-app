@@ -199,7 +199,8 @@ class Folder extends Model
             ->when($filters['license'] ?? null, fn($query, $id) => $query->where('license_id', $id))
             ->when($filters['seller'] ?? null, fn($query, $id) => $query->where('seller_id', $id))
             ->when(isset($filters['min_price']), fn($query) => $query->where('bundle_price', '>=', $filters['min_price']))
-            ->when(isset($filters['max_price']), fn($query) => $query->where('bundle_price', '<=', $filters['max_price']));
+            ->when(isset($filters['max_price']), fn($query) => $query->where('bundle_price', '<=', $filters['max_price']))
+            ->when($filters['image_type'] ?? null, fn($query, $type) => $query->where('image_type', $type));
     }
 
     public function scopeApplySort($query, ?string $sort)

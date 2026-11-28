@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\License;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use App\Models\Folder;
 
 class CatalogFilterRequest extends FormRequest
 {
@@ -38,6 +39,7 @@ class CatalogFilterRequest extends FormRequest
 
                 $this->filled('min_price') ? 'gte:min_price' : null,
             ]),
+            'image_type' => ['nullable', Rule::in(array_keys(Folder::IMAGE_TYPES))],
         ];
     }
 

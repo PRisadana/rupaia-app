@@ -154,7 +154,10 @@ class Content extends Model
             ->when($filters['seller'] ?? null, fn($query, $id) => $query->where('seller_id', $id))
             ->when($filters['sale_type'] ?? null, fn($query, $type) => $query->where('sale_type', $type))
             ->when(isset($filters['min_price']), fn($query) => $query->where('price', '>=', $filters['min_price']))
-            ->when(isset($filters['max_price']), fn($query) => $query->where('price', '<=', $filters['max_price']));
+            ->when(isset($filters['max_price']), fn($query) => $query->where('price', '<=', $filters['max_price']))
+            ->when($filters['image_type'] ?? null, function ($query, $type) {
+                $query->whereHas('folder', fn($folder) => $folder->where('image_type', $type));
+            });
     }
 
     public function scopeFilterAdmin($query, array $filters)
