@@ -114,6 +114,7 @@
                         </p>
 
                         <div class="d-flex flex-row mb-2 my-3">
+
                             <a href="{{ route('folder.edit', $folder) }}" class="btn btn-sm btn-secondary mx-1"><i
                                     class="fi fi-rr-edit"></i></a>
 

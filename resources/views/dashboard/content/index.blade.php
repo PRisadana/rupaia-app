@@ -140,13 +140,11 @@
                                 @endif
                             </p>
 
-                            <div col-4>
-
-                            </div>
-                            <div class="card">
-                                <div></div>
-                            </div>
                             <div class="d-flex flex-row mb-2 my-3">
+                                <a href="{{ route('content.download', $content) }}"
+                                    class="btn btn-sm btn-outline-secondary mx-1" title="Download original file"><i
+                                        class="fi fi-rr-download"></i></a>
+
                                 <a href="{{ route('content.edit', $content) }}" class="btn btn-sm btn-secondary mx-1"><i
                                         class="fi fi-rr-edit"></i></a>
 

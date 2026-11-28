@@ -11,6 +11,7 @@ use App\Rules\WholeRupiah;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Services\Distribution\FolderExportService;
 
 class FolderController extends Controller
 {
@@ -220,7 +221,7 @@ class FolderController extends Controller
         return redirect()->route('folder.index')->with('success', 'Folder deleted successfully!');
     }
 
-    public function detailFolderIndex(Request $request, ?Folder $folder)
+    public function detailFolderIndex(Request $request, ?Folder $folder, FolderExportService $exports)
     {
         $user = $request->user();
         $currentFolder = $folder;
@@ -266,7 +267,9 @@ class FolderController extends Controller
             $tempFolder = $tempFolder->parent; // mundur satu langkah
         }
 
-        return view('dashboard.folder.detail-folder', compact('contents', 'folders', 'currentFolder', 'breadcrumbs'));
+        $export = $currentFolder ? $exports->status($currentFolder) : null;
+
+        return view('dashboard.folder.detail-folder', compact('contents', 'folders', 'currentFolder', 'breadcrumbs', 'export'));
     }
 
     public function createDetailFolder(Request $request, ?Folder $folder)

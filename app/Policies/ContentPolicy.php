@@ -65,4 +65,9 @@ class ContentPolicy
     {
         return false;
     }
+
+    public function download(User $user, Content $content): bool
+    {
+        return $user->id === $content->seller_id;
+    }
 }
