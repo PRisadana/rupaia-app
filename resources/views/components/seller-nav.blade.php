@@ -6,6 +6,7 @@
         'report' => ['Reported Items', 'seller.report.index'],
         'sales' => ['Sales', 'seller.sales.index'],
         'rating' => ['Ratings', 'seller.rating.index'],
+        'archive' => ['Archive', 'archive.index'],
     ];
 @endphp
 

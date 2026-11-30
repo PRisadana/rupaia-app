@@ -55,7 +55,7 @@ class ContentPolicy
      */
     public function restore(User $user, Content $content): bool
     {
-        return false;
+        return $user->id === $content->seller_id && ! $content->isSoldPremium();;
     }
 
     /**
