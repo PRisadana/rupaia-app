@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
+use App\Services\Content\ContentArchiveService;
 
 use App\Models\Content;
 use App\Models\Folder;
@@ -197,9 +198,8 @@ class ContentController extends Controller
         return redirect()->route('content.index')->with('success', 'Content updated successfully!');
     }
 
-    public function destroy(Content $content)
+    public function destroy(Content $content, ContentArchiveService $archive)
     {
-        // OTORISASI: Cek apakah user ini boleh menghapus konten ini. Ini akan memanggil ContentPolicy@delete
         $this->authorize('delete', $content);
 
         if (TransactionItem::holdingContent($content->id)->exists()) {
@@ -208,10 +208,13 @@ class ContentController extends Controller
             ]);
         }
 
-        // Hapus data konten dari database
-        $content->forceDelete();
+        $result = $archive->removeBySeller($content);
 
-        return redirect()->route('content.index')->with('success', 'Content deleted successfully!');
+        $message = $result === 'archived'
+            ? 'This content has been purchased, so it was moved to the archive instead of being deleted.'
+            : 'Content deleted successfully!';
+
+        return redirect()->route('content.index')->with('success', $message);
     }
 
     public function createContentDetailFolder(Request $request,)

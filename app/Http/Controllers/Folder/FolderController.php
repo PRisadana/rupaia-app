@@ -12,6 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Distribution\FolderExportService;
+use App\Services\Content\ContentArchiveService;
 
 class FolderController extends Controller
 {
@@ -192,7 +193,7 @@ class FolderController extends Controller
         return redirect()->route('folder.index')->with('success', 'Folder updated successfully!');
     }
 
-    public function destroy(Folder $folder)
+    public function destroy(Folder $folder, ContentArchiveService $archive)
     {
         $this->authorize('delete', $folder);
 
@@ -208,17 +209,27 @@ class FolderController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($contents, $folder) {
-            // Hapus konten lewat model supaya event 'deleting' berjalan:
-            // file hi-res dan low-res dihapus, relasi tag dilepas.
+        $archivedCount = 0;
+
+        DB::transaction(function () use ($contents, $folder, $folderIds, $archive, &$archivedCount) {
             foreach ($contents as $content) {
-                $content->forceDelete();
+                if ($archive->removeBySeller($content) === 'archived') {
+                    $archivedCount++;
+                }
             }
+
+            Content::onlyTrashed()->whereIn('folder_id', $folderIds)->update(['folder_id' => null]);
 
             $folder->delete();
         });
 
-        return redirect()->route('folder.index')->with('success', 'Folder deleted successfully!');
+        $message = 'Folder deleted successfully!';
+
+        if ($archivedCount > 0) {
+            $message .= " {$archivedCount} purchased content(s) were moved to the archive.";
+        }
+
+        return redirect()->route('folder.index')->with('success', $message);
     }
 
     public function detailFolderIndex(Request $request, ?Folder $folder, FolderExportService $exports)
