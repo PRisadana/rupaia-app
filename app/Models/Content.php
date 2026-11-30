@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Concerns\Searchable;
 use App\Support\PrivateStorage;
@@ -12,6 +13,7 @@ class Content extends Model
 {
     use HasFactory;
     use Searchable;
+    use SoftDeletes;
 
     public const SORT_OPTIONS = [
         'newest'       => 'Newest',
@@ -55,6 +57,7 @@ class Content extends Model
         'moderation_score' => 'decimal:4',
         'validated_at' => 'datetime',
         'reviewed_at' => 'datetime',
+        'purge_at' => 'datetime',
     ];
 
     public function user()
@@ -74,7 +77,7 @@ class Content extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Content $content) {
+        static::forceDeleting(function (Content $content) {
             $stillReferenced = TransactionItem::query()
                 ->where('final_file_path', $content->path_hi_res)
                 ->exists();
@@ -106,7 +109,7 @@ class Content extends Model
 
     public function similarContent()
     {
-        return $this->belongsTo(Content::class, 'similar_content_id');
+        return $this->belongsTo(Content::class, 'similar_content_id')->withTrashed();
     }
 
     public function similarContents()
@@ -181,5 +184,17 @@ class Content extends Model
             'best_selling' => $query->orderByDesc('sold_count')->orderByDesc('id'),
             default        => $query->orderByDesc('created_at')->orderByDesc('id'),
         };
+    }
+
+    public function isSoldPremium(): bool
+    {
+        return $this->sale_type === 'single_sale' && $this->sale_status === 'sold_out';
+    }
+
+    public function hasPurchaseHistory(): bool
+    {
+        return $this->transactionItems()
+            ->whereHas('transaction', fn($transaction) => $transaction->where('payment_status', 'success'))
+            ->exists();
     }
 }

@@ -240,7 +240,7 @@ class PaymentFulfillmentService
     {
         foreach ($transaction->items as $item) {
             if (in_array($item->item_type, ['content', 'content_with_preset'], true)) {
-                $content = Content::query()
+                $content = Content::withTrashed()
                     ->whereKey($item->content_id)
                     ->lockForUpdate()
                     ->first();
@@ -254,7 +254,7 @@ class PaymentFulfillmentService
                         ->where('content_id', $content->id)
                         ->where('transaction_id', '!=', $transaction->id)
                         ->whereHas('transaction', function ($transactionQuery) {
-                            $transactionQuery->where('status', ['processing', 'completed']);
+                            $transactionQuery->whereIn('status', ['processing', 'completed']);
                         })
                         ->exists();
 

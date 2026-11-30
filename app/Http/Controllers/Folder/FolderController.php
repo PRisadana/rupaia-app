@@ -212,7 +212,7 @@ class FolderController extends Controller
             // Hapus konten lewat model supaya event 'deleting' berjalan:
             // file hi-res dan low-res dihapus, relasi tag dilepas.
             foreach ($contents as $content) {
-                $content->delete();
+                $content->forceDelete();
             }
 
             $folder->delete();

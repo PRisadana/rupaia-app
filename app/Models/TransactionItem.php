@@ -58,7 +58,7 @@ class TransactionItem extends Model
 
     public function content()
     {
-        return $this->belongsTo(Content::class);
+        return $this->belongsTo(Content::class)->withTrashed();
     }
 
     public function folder()
