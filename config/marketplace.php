@@ -11,4 +11,6 @@ return [
 
     'catalog_per_page' => (int) env('CATALOG_PER_PAGE', 100),
 
+    'auto_purge_enabled' => (bool) env('AUTO_PURGE_ENABLED', false),
+
 ];
