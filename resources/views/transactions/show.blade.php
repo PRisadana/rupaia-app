@@ -183,8 +183,25 @@
                                                             Download expired
                                                         </span>
                                                     @endif
+
+                                                    @if ($purgeEnabled && $item->content && $item->content->trashed() && $item->content->purge_at)
+                                                        <div class="small text-muted mt-2">
+                                                            <i class="fi fi-rr-time-quarter-to"></i>
+                                                            The seller's source file is archived and will be permanently
+                                                            deleted
+                                                            on
+                                                            <strong>{{ $item->content->purge_at->format('d M Y') }}</strong>
+                                                            ({{ $item->content->purge_at->diffForHumans() }})
+                                                            .
+                                                            Your purchased copy remains available until its download period
+                                                            ends.
+                                                        </div>
+                                                    @endif
                                                 @endif
+
+
                                             </td>
+
                                             <td>
                                                 @if ($canRate)
                                                     @php

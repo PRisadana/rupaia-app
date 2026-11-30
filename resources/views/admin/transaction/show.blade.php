@@ -264,7 +264,7 @@
                                                 Bundle
                                             </span>
                                         </a>
-                                    @elseif ($item->content)
+                                    @elseif ($item->content && !$item->content->trashed())
                                         <a href="{{ route('content.detail', $item->content->id) }}"
                                             class="text-decoration-none">
                                             <span class="badge bg-secondary">
@@ -306,6 +306,7 @@
                                         </span>
                                     @endif
                                 </td>
+
                                 <td>
                                     @if ($item->final_file_path && $item->download_expires_at && now()->lte($item->download_expires_at))
                                         <span class="badge bg-success">
