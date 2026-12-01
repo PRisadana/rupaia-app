@@ -86,6 +86,8 @@
                         @unless ($content->isSoldPremium())
                             <button type="button" class="btn btn-sm btn-dark" data-bs-toggle="modal"
                                 data-bs-target="#restoreModal-{{ $content->id }}">Restore</button>
+                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal"
+                                data-bs-target="#deleteModal-{{ $content->id }}">Delete permanently</button>
                         @endunless
                     </div>
                 </div>
@@ -115,6 +117,33 @@
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                                     <button type="submit" class="btn btn-dark">Restore</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal fade" id="deleteModal-{{ $content->id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                            <form method="POST" action="{{ route('content.force-delete', $content->id) }}">
+                                @csrf
+                                @method('DELETE')
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Delete permanently: {{ $content->content_title }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>This cannot be undone. The original file, preview, and tags of this content will be
+                                        deleted.</p>
+                                    <ul class="small text-muted mb-0">
+                                        <li>Buyers keep access to the file they purchased until their download period ends.</li>
+                                        <li>Sales history, ratings, and your earnings are not affected.</li>
+                                        <li>You will not be able to restore or download this content afterwards.</li>
+                                    </ul>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                    <button type="submit" class="btn btn-danger">Delete permanently</button>
                                 </div>
                             </form>
                         </div>

@@ -8,6 +8,7 @@ use App\Models\Folder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Services\Content\ContentPurgeService;
+use Illuminate\Support\Facades\Log;
 
 class ArchivedContentController extends Controller
 {
@@ -57,5 +58,33 @@ class ArchivedContentController extends Controller
         return redirect()
             ->route('archive.index')
             ->with('success', 'Content restored. Showcase and cart entries from before the deletion are not restored.');
+    }
+
+    public function forceDestroy(Request $request, int $content)
+    {
+        $content = Content::onlyTrashed()
+            ->where('seller_id', $request->user()->id)
+            ->findOrFail($content);
+
+        $this->authorize('forceDelete', $content);
+
+        if ($content->transactionItems()->inPendingTransaction()->exists()) {
+            return back()->withErrors([
+                'content' => 'This content belongs to a payment that is still being processed. Please try again later.',
+            ]);
+        }
+
+        $title = $content->content_title;
+
+        $content->forceDelete();
+
+        Log::info('Archived content permanently deleted by seller.', [
+            'content_id' => $content->id,
+            'seller_id' => $request->user()->id,
+        ]);
+
+        return redirect()
+            ->route('archive.index')
+            ->with('success', "\"{$title}\" was permanently deleted. Buyers can still download their purchased copy until their download period ends.");
     }
 }

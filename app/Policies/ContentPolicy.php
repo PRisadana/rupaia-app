@@ -63,7 +63,7 @@ class ContentPolicy
      */
     public function forceDelete(User $user, Content $content): bool
     {
-        return false;
+        return $user->id === $content->seller_id && ! $content->isSoldPremium();
     }
 
     public function download(User $user, Content $content): bool
