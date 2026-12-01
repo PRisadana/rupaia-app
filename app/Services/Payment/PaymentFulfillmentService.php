@@ -11,13 +11,16 @@ use Illuminate\Support\Facades\Log;
 use App\Support\PrivateStorage;
 use App\Services\Distribution\BundleZipService;
 use App\Services\Editing\EditingService;
+use App\Services\Content\ContentArchiveService;
 use RuntimeException;
+use Carbon\Carbon;
 
 class PaymentFulfillmentService
 {
     public function __construct(
         private BundleZipService $bundleZipService,
-        private EditingService $editingService
+        private EditingService $editingService,
+        private ContentArchiveService $archiveService
     ) {}
 
     public function markAsPaid(Transaction $transaction): Transaction
@@ -140,6 +143,8 @@ class PaymentFulfillmentService
                 }
             }
 
+            $this->archiveSoldPremiumContents($transaction, $paidAt);
+
             $transaction->update(['status' => 'completed']);
 
             Log::info('Payment fulfillment completed.', [
@@ -203,6 +208,27 @@ class PaymentFulfillmentService
         }
     }
 
+    private function archiveSoldPremiumContents(Transaction $transaction, Carbon $paidAt): void
+    {
+        foreach ($transaction->items as $item) {
+            if (! in_array($item->item_type, ['content', 'content_with_preset'], true) || ! $item->content_id) {
+                continue;
+            }
+
+            $content = $item->content;
+
+            if (! $content || $content->trashed() || ! $content->isSoldPremium()) {
+                continue;
+            }
+
+            $retentionEnd = $paidAt->copy()->addMonth();
+            $downloadEnd = $item->download_expires_at
+                ->copy()
+                ->addDays(ContentArchiveService::GRACE_DAYS);
+
+            $this->archiveService->archive($content, $retentionEnd->max($downloadEnd));
+        }
+    }
 
     private function generateInvoiceNumber(Transaction $transaction, $paidAt): string
     {
@@ -240,7 +266,7 @@ class PaymentFulfillmentService
     {
         foreach ($transaction->items as $item) {
             if (in_array($item->item_type, ['content', 'content_with_preset'], true)) {
-                $content = Content::query()
+                $content = Content::withTrashed()
                     ->whereKey($item->content_id)
                     ->lockForUpdate()
                     ->first();
@@ -254,7 +280,7 @@ class PaymentFulfillmentService
                         ->where('content_id', $content->id)
                         ->where('transaction_id', '!=', $transaction->id)
                         ->whereHas('transaction', function ($transactionQuery) {
-                            $transactionQuery->where('status', ['processing', 'completed']);
+                            $transactionQuery->whereIn('status', ['processing', 'completed']);
                         })
                         ->exists();
 

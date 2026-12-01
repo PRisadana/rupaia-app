@@ -11,14 +11,26 @@ use App\Rules\WholeRupiah;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Services\Distribution\FolderExportService;
+use App\Services\Content\ContentArchiveService;
 
 class FolderController extends Controller
 {
-    public function index(Request $request, Folder $folder)
+    public function index(Request $request)
     {
-        $user = $request->user();
+        $filters = $request->validate([
+            'q'    => ['nullable', 'string', 'max:100'],
+            'sort' => ['nullable', Rule::in(array_keys(Folder::SORT_OPTIONS))],
+        ]);
 
-        $folders = $user->folders()->whereNull('parent_id')->latest()->paginate(12);
+        $folders = $request->user()->folders()
+            ->whereNull('parent_id')
+            ->with('license')
+            ->withSoldCount()
+            ->search($filters['q'] ?? null, ['folder_name', 'folder_description'])
+            ->applySort($filters['sort'] ?? null)
+            ->paginate(12)
+            ->withQueryString();
 
         return view('dashboard.folder.index', compact('folders'));
     }
@@ -60,6 +72,7 @@ class FolderController extends Controller
             'allow_individual_sale' => 'required|boolean',
             'is_bundle' => 'required|boolean',
             'bundle_price' => ['nullable', 'numeric', 'min:0', new WholeRupiah],
+            'image_type' => ['required', Rule::in(array_keys(Folder::IMAGE_TYPES))],
             // 'status' => 'required|in:active,deleted,banned',
         ]);
 
@@ -127,6 +140,7 @@ class FolderController extends Controller
             'allow_individual_sale' => 'nullable|boolean',
             'is_bundle' => 'required|boolean',
             'bundle_price' => ['nullable', 'numeric', 'min:0', new WholeRupiah],
+            'image_type' => ['required', Rule::in(array_keys(Folder::IMAGE_TYPES))],
         ]);
 
         $requestedIsBundle = (int) $validated['is_bundle'] === 1;
@@ -164,7 +178,8 @@ class FolderController extends Controller
                 ? $validated['allow_individual_sale']
                 : true,
             'is_bundle' => $requestedIsBundle,
-            'bundle_price' => $requestedIsBundle ? $validated['bundle_price'] : null
+            'bundle_price' => $requestedIsBundle ? $validated['bundle_price'] : null,
+            'image_type' => $validated['image_type'],
         ];
 
         // update data
@@ -178,7 +193,7 @@ class FolderController extends Controller
         return redirect()->route('folder.index')->with('success', 'Folder updated successfully!');
     }
 
-    public function destroy(Folder $folder)
+    public function destroy(Folder $folder, ContentArchiveService $archive)
     {
         $this->authorize('delete', $folder);
 
@@ -194,20 +209,30 @@ class FolderController extends Controller
             ]);
         }
 
-        DB::transaction(function () use ($contents, $folder) {
-            // Hapus konten lewat model supaya event 'deleting' berjalan:
-            // file hi-res dan low-res dihapus, relasi tag dilepas.
+        $archivedCount = 0;
+
+        DB::transaction(function () use ($contents, $folder, $folderIds, $archive, &$archivedCount) {
             foreach ($contents as $content) {
-                $content->delete();
+                if ($archive->removeBySeller($content) === 'archived') {
+                    $archivedCount++;
+                }
             }
+
+            Content::onlyTrashed()->whereIn('folder_id', $folderIds)->update(['folder_id' => null]);
 
             $folder->delete();
         });
 
-        return redirect()->route('folder.index')->with('success', 'Folder deleted successfully!');
+        $message = 'Folder deleted successfully!';
+
+        if ($archivedCount > 0) {
+            $message .= " {$archivedCount} purchased content(s) were moved to the archive.";
+        }
+
+        return redirect()->route('folder.index')->with('success', $message);
     }
 
-    public function detailFolderIndex(Request $request, ?Folder $folder)
+    public function detailFolderIndex(Request $request, ?Folder $folder, FolderExportService $exports)
     {
         $user = $request->user();
         $currentFolder = $folder;
@@ -243,7 +268,7 @@ class FolderController extends Controller
             $queryContents = $user->contents();
         }
 
-        $contents = $queryContents->with('tags')->latest()->paginate(10);
+        $contents = $queryContents->with('tags')->withSoldCount()->latest()->paginate(10);
 
         // Bangun Breadcrumbs
         $breadcrumbs = collect();
@@ -253,7 +278,9 @@ class FolderController extends Controller
             $tempFolder = $tempFolder->parent; // mundur satu langkah
         }
 
-        return view('dashboard.folder.detail-folder', compact('contents', 'folders', 'currentFolder', 'breadcrumbs'));
+        $export = $currentFolder ? $exports->status($currentFolder) : null;
+
+        return view('dashboard.folder.detail-folder', compact('contents', 'folders', 'currentFolder', 'breadcrumbs', 'export'));
     }
 
     public function createDetailFolder(Request $request, ?Folder $folder)
@@ -299,6 +326,7 @@ class FolderController extends Controller
             'allow_individual_sale' => 'required|boolean',
             'is_bundle' => 'required|boolean',
             'bundle_price' => ['nullable', 'numeric', 'min:0', new WholeRupiah],
+            'image_type' => ['required', Rule::in(array_keys(Folder::IMAGE_TYPES))],
         ]);
 
         $requestedIsBundle = (int) $validated['is_bundle'] === 1;

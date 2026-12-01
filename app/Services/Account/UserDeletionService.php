@@ -46,8 +46,8 @@ class UserDeletionService
         }
 
         DB::transaction(function () use ($user) {
-            foreach ($user->contents()->get() as $content) {
-                $content->delete();
+            foreach ($user->contents()->withTrashed()->get() as $content) {
+                $content->forceDelete();
             }
 
             $user->delete();

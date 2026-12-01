@@ -62,7 +62,7 @@ class ImageHashService
 
     public function findSimilarContent(string $hash, ?int $excludedContentId = null): array
     {
-        $query = Content::query()
+        $query = Content::withTrashed()
             ->whereNotNull('perceptual_hash')
             ->where('status', 'active');
 

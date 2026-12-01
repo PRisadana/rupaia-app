@@ -63,4 +63,9 @@ class FolderPolicy
     {
         return false;
     }
+
+    public function download(User $user, Folder $folder): bool
+    {
+        return $user->id === $folder->seller_id;
+    }
 }

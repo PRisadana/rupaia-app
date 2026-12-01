@@ -9,3 +9,4 @@ Route::get('/content/{user}/showcase', [HomeController::class, 'showShowcase'])-
 Route::get('/showcase/{showcaseItem}', [HomeController::class, 'showDetailShowcase'])->name('authors.show.detail');
 Route::get('/showcase/{user}/published', [HomeController::class, 'showPublishedContent'])->name('authors.show.published');
 Route::get('/folder/{folder}', [HomeController::class, 'showPublishedFolder'])->name('folder.show');
+Route::get('/showcase/{user}/folders', [HomeController::class, 'showPublishedFolders'])->name('authors.show.folders');

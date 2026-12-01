@@ -60,6 +60,50 @@
             </button>
         </div>
 
+        @php $exportState = $export['state'] ?? 'none'; @endphp
+
+        <div class="card card-body my-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <strong>Download folder (ZIP)</strong>
+                    <div class="small text-muted">
+                        Original files of the contents directly in this folder. Subfolders are not included.
+                    </div>
+                    @if ($exportState === 'ready')
+                        <div class="small">Last generated: {{ $export['generated_at']->format('d M Y H:i') }}</div>
+                    @elseif ($exportState === 'processing')
+                        <div class="small text-warning">Preparing your ZIP...</div>
+                    @elseif ($exportState === 'failed')
+                        <div class="small text-danger">The last attempt failed. Please try again.</div>
+                    @endif
+                </div>
+
+                <div class="d-flex gap-2">
+                    @if ($exportState === 'ready')
+                        <a href="{{ route('folder.export.download', $currentFolder) }}" class="btn btn-dark">Download
+                            ZIP</a>
+                    @endif
+
+                    @if ($exportState !== 'processing')
+                        <form method="POST" action="{{ route('folder.export.request', $currentFolder) }}">
+                            @csrf
+                            <button type="submit" class="btn btn-outline-dark">
+                                {{ $exportState === 'ready' ? 'Regenerate' : 'Prepare ZIP' }}
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+
+        @if ($exportState === 'processing')
+            <script>
+                setTimeout(function() {
+                    window.location.reload();
+                }, 8000);
+            </script>
+        @endif
+
         <div class="row my-4">
             @foreach ($folders as $folder)
                 <div class="col-md-4 mb-4">
@@ -82,6 +126,11 @@
                                 @endif
                             </p>
                             <p class="card-text">
+                                Image Type:
+                                <span
+                                    class="badge text-bg-light border">{{ \App\Models\Folder::IMAGE_TYPES[$folder->image_type] ?? 'Photo' }}</span>
+                            </p>
+                            <p class="card-text">
                                 Allow Individual Sale:
                                 @if ($folder->allow_individual_sale)
                                     <span class="badge bg-success">Yes</span>
@@ -100,6 +149,9 @@
                             <p class="card-text"> <strong>Rp
                                     {{ number_format($folder->bundle_price, 0, ',', '.') }}</strong>
                             </p>
+                            @if ($folder->is_bundle)
+                                <p class="card-text">Bundle sold: <strong>{{ $folder->sold_count }}</strong> time(s)</p>
+                            @endif
                             <p class="card-text">Status:
                                 @if ($folder->status === 'active')
                                     <span class="badge bg-success">active</span>
@@ -187,7 +239,8 @@
                                         <label for="move-folder-{{ $folder->id }}" class="form-label">Move to
                                             folder</label>
 
-                                        <select name="parent_id" id="move-folder-{{ $folder->id }}" class="form-select">
+                                        <select name="parent_id" id="move-folder-{{ $folder->id }}"
+                                            class="form-select">
                                             <option value="">Root (main folder)</option>
 
                                             @php
@@ -249,6 +302,7 @@
                             <p class="card-text">Folder: {{ $content->folder->folder_name }}</p>
                             <p class="card-text">Visibility Content: {{ $content->visibility }}</p>
                             <p class="card-text"> <strong>Rp {{ number_format($content->price, 0, ',', '.') }}</strong>
+                            <p class="card-text">Sold: <strong>{{ $content->sold_count }}</strong> time(s)</p>
                             </p>
                             <p class="card-text">
                                 Sale Type:

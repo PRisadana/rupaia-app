@@ -70,10 +70,15 @@
                                                 {{ $product['name'] ?? 'Unavailable Bundle' }}
                                             </a>
                                         @elseif ($product['type'] === 'content')
-                                            <a href="{{ route('content.detail', $product['id']) }}"
-                                                class="text-decoration-none">
-                                                {{ $product['name'] ?? 'Unavailable Item' }}
-                                            </a>
+                                            @if (\App\Models\Content::whereKey($product['id'])->exists())
+                                                <a href="{{ route('content.detail', $product['id']) }}"
+                                                    class="text-decoration-none">
+                                                    {{ $product['name'] ?? 'Unavailable Item' }}
+                                                </a>
+                                            @else
+                                                <span>{{ $product['name'] ?? 'Unavailable Item' }}</span>
+                                                <span class="badge bg-secondary ms-1">Archived</span>
+                                            @endif
                                         @else
                                             <span class="text-muted">Unavailable Item</span>
                                         @endif
@@ -139,10 +144,16 @@
                                                 {{ $review->transactionItem->folder->folder_name ?? 'Unavailable Bundle' }}
                                             </a>
                                         @elseif ($review->transactionItem->content_id)
-                                            <a href="{{ route('content.detail', $review->transactionItem->content_id) }}"
-                                                class="text-decoration-none">
-                                                {{ $review->transactionItem->content->content_title ?? 'Unavailable Item' }}
-                                            </a>
+                                            @php $reviewedContent = $review->transactionItem->content; @endphp
+                                            @if ($reviewedContent && !$reviewedContent->trashed())
+                                                <a href="{{ route('content.detail', $review->transactionItem->content_id) }}"
+                                                    class="text-decoration-none">
+                                                    {{ $reviewedContent->content_title }}
+                                                </a>
+                                            @else
+                                                <span>{{ $review->transactionItem->item_name_snapshot }}</span>
+                                                <span class="badge bg-secondary ms-1">Archived</span>
+                                            @endif
                                         @else
                                             <span class="text-muted">Unavailable Item</span>
                                         @endif

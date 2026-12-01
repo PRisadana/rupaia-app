@@ -165,8 +165,8 @@
                                                 Rp{{ number_format($item->price_snapshot, 0, ',', '.') }}
                                             </td>
                                             <td>
-                                                @if ($transaction->status === 'completed' && $transaction->payment_status === 'success' && $item->final_file_path)
-                                                    @if ($item->download_expires_at && now()->lte($item->download_expires_at))
+                                                @if ($transaction->status === 'completed' && $transaction->payment_status === 'success' && $item->download_expires_at)
+                                                    @if ($item->final_file_path && now()->lte($item->download_expires_at))
                                                         <a href="{{ route('transactions.items.download', [
                                                             'transaction' => $transaction,
                                                             'transactionItem' => $item,
@@ -183,8 +183,25 @@
                                                             Download expired
                                                         </span>
                                                     @endif
+
+                                                    @if ($purgeEnabled && $item->content && $item->content->trashed() && $item->content->purge_at)
+                                                        <div class="small text-muted mt-2">
+                                                            <i class="fi fi-rr-time-quarter-to"></i>
+                                                            The seller's source file is archived and will be permanently
+                                                            deleted
+                                                            on
+                                                            <strong>{{ $item->content->purge_at->format('d M Y') }}</strong>
+                                                            ({{ $item->content->purge_at->diffForHumans() }})
+                                                            .
+                                                            Your purchased copy remains available until its download period
+                                                            ends.
+                                                        </div>
+                                                    @endif
                                                 @endif
+
+
                                             </td>
+
                                             <td>
                                                 @if ($canRate)
                                                     @php

@@ -10,6 +10,22 @@ class Folder extends Model
     use Searchable;
 
     public const STATUSES = ['active', 'banned'];
+    public const IMAGE_TYPES = [
+        'photo'        => 'Photo',
+        'illustration' => 'Illustration',
+        'icon'         => 'Icon',
+        'logo'         => 'Logo / Brand',
+        'infographic'  => 'Diagram / Chart / Infographic',
+        'other'        => 'Other'
+    ];
+
+    public const SORT_OPTIONS = [
+        'newest'       => 'Newest',
+        'oldest'       => 'Oldest',
+        'price_asc'    => 'Price: low to high',
+        'price_desc'   => 'Price: high to low',
+        'best_selling' => 'Best selling',
+    ];
 
     protected $fillable = [
         'seller_id',
@@ -21,7 +37,8 @@ class Folder extends Model
         'is_bundle',
         'bundle_price',
         'allow_individual_sale',
-        'status'
+        'status',
+        'image_type'
     ];
 
     protected function casts(): array
@@ -56,6 +73,18 @@ class Folder extends Model
     public function contents()
     {
         return $this->hasMany(Content::class, 'folder_id');
+    }
+
+    public function transactionItems()
+    {
+        return $this->hasMany(TransactionItem::class);
+    }
+
+    public function scopeWithSoldCount($query)
+    {
+        return $query->withCount([
+            'transactionItems as sold_count' => fn($item) => $item->where('item_type', 'bundle')->sold(),
+        ]);
     }
 
     public function updateVisibilityRecursive(string $visibility): void
@@ -170,6 +199,30 @@ class Folder extends Model
             ->when($filters['license'] ?? null, fn($query, $id) => $query->where('license_id', $id))
             ->when($filters['seller'] ?? null, fn($query, $id) => $query->where('seller_id', $id))
             ->when(isset($filters['min_price']), fn($query) => $query->where('bundle_price', '>=', $filters['min_price']))
-            ->when(isset($filters['max_price']), fn($query) => $query->where('bundle_price', '<=', $filters['max_price']));
+            ->when(isset($filters['max_price']), fn($query) => $query->where('bundle_price', '<=', $filters['max_price']))
+            ->when($filters['image_type'] ?? null, fn($query, $type) => $query->where('image_type', $type));
+    }
+
+    public function scopeApplySort($query, ?string $sort)
+    {
+        return match ($sort) {
+            'oldest'       => $query->orderBy('created_at')->orderBy('id'),
+            'price_asc'    => $query->orderByRaw('bundle_price IS NULL')->orderBy('bundle_price')->orderByDesc('id'),
+            'price_desc'   => $query->orderByRaw('bundle_price IS NULL')->orderByDesc('bundle_price')->orderByDesc('id'),
+            'best_selling' => $query->orderByDesc('sold_count')->orderByDesc('id'),
+            default        => $query->orderByDesc('created_at')->orderByDesc('id'),
+        };
+    }
+
+    public function scopeWithCoverPath($query)
+    {
+        return $query->select('folders.*')->addSelect([
+            'cover_path' => Content::query()
+                ->select('path_low_res')
+                ->catalog()
+                ->whereColumn('contents.folder_id', 'folders.id')
+                ->orderBy('contents.id')
+                ->limit(1),
+        ]);
     }
 }

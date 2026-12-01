@@ -6,6 +6,7 @@ use App\Models\Transaction;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use App\Http\Controllers\Controller;
+use App\Services\Content\ContentPurgeService;
 
 class TransactionController extends Controller
 {
@@ -27,7 +28,7 @@ class TransactionController extends Controller
         return view('transactions.index', compact('transactions'));
     }
 
-    public function show(Request $request, Transaction $transaction)
+    public function show(Request $request, Transaction $transaction, ContentPurgeService $purger)
     {
         $user = $request->user();
 
@@ -44,9 +45,11 @@ class TransactionController extends Controller
             'items.rating',
         ]);
 
+        $purgeEnabled = $purger->isEnabled();
+
         return view(
             'transactions.show',
-            compact('transaction')
+            compact('transaction', 'purgeEnabled')
         );
     }
 }

@@ -67,38 +67,43 @@ class HomeController extends Controller
 
         $content->load('user', 'tags', 'folder', 'license', 'folder.license');
 
-        // konten terkait berdasarkan folder yang sama
-        $relatedContents = Content::with(['folder']);
+        $tagIds = $content->tags->pluck('id');
 
-        if ($content->folder_id) {
-            $relatedContents = Content::where('folder_id', $content->folder_id)
-                ->where('id', '!=', $content->id)
-                ->where('visibility', 'public')
-                ->where('status', 'active')
-                ->latest()
-                ->take(12)
-                ->get();
-        }
+        $relatedContents = Content::catalog()
+            ->with('folder')
+            ->where('folder_id', $content->folder_id)
+            ->whereKeyNot($content->id)
+            ->latest()
+            ->take(12)
+            ->get();
 
-        // konten berdasarkan tag yang sama
-        $relatedByTags = Content::with(['folder']);
+        $relatedBySellerTags = $tagIds->isEmpty() ? collect() : Content::catalog()
+            ->with('folder')
+            ->where('seller_id', $content->seller_id)
+            ->whereKeyNot($content->id)
+            ->whereNotIn('id', $relatedContents->pluck('id'))
+            ->whereHas('tags', fn($query) => $query->whereIn('tags.id', $tagIds))
+            ->latest()
+            ->take(12)
+            ->get();
 
-        if ($content->tags->isNotEmpty()) {
-            $tagIds = $content->tags->pluck('id'); //Ambil semua ID tag dari konten ini
-            $relatedByTags = Content::whereHas('tags', function ($query) use ($tagIds) { // Cek relasi tags
-                $query->whereIn('tags.id', $tagIds); // Cari konten yang memiliki tag yang sama
-            })
-                ->where('id', '!=', $content->id)
-                ->where('visibility', 'public')
-                ->where('status', 'active')
-                ->latest()
-                ->take(12)
-                ->get();
-        }
+        $relatedByTags = $tagIds->isEmpty() ? collect() : Content::catalog()
+            ->with('folder')
+            ->where('seller_id', '!=', $content->seller_id)
+            ->whereHas('tags', fn($query) => $query->whereIn('tags.id', $tagIds))
+            ->latest()
+            ->take(12)
+            ->get();
 
         $ratingSummary = $ratingService->summaryForContent($content->id);
 
-        return view('dashboard.content.show-detail-content', compact('content', 'relatedContents', 'relatedByTags', 'ratingSummary'));
+        return view('dashboard.content.show-detail-content', compact(
+            'content',
+            'relatedContents',
+            'relatedBySellerTags',
+            'relatedByTags',
+            'ratingSummary'
+        ));
     }
 
     public function showShowcase(User $user)
@@ -177,5 +182,18 @@ class HomeController extends Controller
         }
 
         return view('dashboard.folder.show-published-folder', compact('folder', 'subfolders', 'contents', 'breadcrumbs', 'hasPurchasableBundleContents', 'ratingSummary'));
+    }
+
+    public function showPublishedFolders(User $user)
+    {
+        $folders = $user->folders()
+            ->where('visibility', 'public')
+            ->where('status', 'active')
+            ->whereHas('contents', fn($content) => $content->catalog())
+            ->withCoverPath()
+            ->latest('id')
+            ->paginate(12);
+
+        return view('dashboard.folder.show-author-published-folder', compact('user', 'folders'));
     }
 }

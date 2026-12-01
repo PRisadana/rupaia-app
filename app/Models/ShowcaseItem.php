@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Concerns\Searchable;
 
 class ShowcaseItem extends Model
 {
+    use Searchable;
     public const STATUSES = ['active', 'banned'];
 
     protected $fillable = [

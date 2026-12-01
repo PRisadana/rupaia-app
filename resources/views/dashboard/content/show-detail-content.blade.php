@@ -185,7 +185,7 @@
         @include('components.product-rating', ['summary' => $ratingSummary])
     </div>
 
-    <h1 class="h3 fw-bold mb-2">More from the same folder</h1>
+    {{-- <h1 class="h3 fw-bold mb-2">More from the same folder</h1>
     <hr>
     <div class="container pb-5">
         @php
@@ -272,7 +272,29 @@
                     </p>
                 </div>
             @endforelse
-        </div>
+        </div> --}}
+
+    <div class="container pb-5">
+        <h2 class="h4 fw-bold mb-2">More from the same folder</h2>
+        <hr>
+        @include('components.content-masonry', [
+            'items' => $relatedContents,
+            'emptyText' => 'There is no content from the same folder.',
+        ])
+
+        <h2 class="h4 fw-bold mb-2 mt-5">More from this seller with similar tags</h2>
+        <hr>
+        @include('components.content-masonry', [
+            'items' => $relatedBySellerTags,
+            'emptyText' => 'There is no similar content from this seller.',
+        ])
+
+        <h2 class="h4 fw-bold mb-2 mt-5">Similar content from other sellers</h2>
+        <hr>
+        @include('components.content-masonry', [
+            'items' => $relatedByTags,
+            'emptyText' => 'There is no content with the same tags.',
+        ])
 
         <div class="modal fade" id="reportContentModal" tabindex="-1" aria-labelledby="reportContentModalLabel"
             aria-hidden="true">
@@ -346,87 +368,3 @@
         </div>
     </div>
 @endsection
-
-{{-- <style>
-    /* --- CSS Masonry Gallery --- */
-    .masonry-gallery,
-    .masonry-gallery-few {
-        column-gap: 1.25rem;
-        column-fill: balance;
-        width: 100%;
-    }
-
-    .masonry-gallery {
-        column-count: 2;
-    }
-
-    .masonry-gallery-few {
-        column-count: 2;
-    }
-
-    @media (min-width: 768px) {
-        .masonry-gallery {
-            column-count: 3;
-        }
-
-        .masonry-gallery-few.items-2 {
-            column-count: 2;
-        }
-
-        .masonry-gallery-few.items-3 {
-            column-count: 3;
-        }
-    }
-
-    @media (min-width: 992px) {
-        .masonry-gallery {
-            column-count: 4;
-        }
-
-        .masonry-gallery-few.items-1 {
-            column-count: 1;
-            max-width: 400px;
-            margin: 0 auto;
-        }
-
-        .masonry-gallery-few.items-2 {
-            column-count: 2;
-            max-width: 800px;
-            margin: 0 auto;
-        }
-
-        .masonry-gallery-few.items-3 {
-            column-count: 3;
-            max-width: 1100px;
-            margin: 0 auto;
-        }
-    }
-
-    .masonry-item {
-        break-inside: avoid;
-        -webkit-column-break-inside: avoid;
-        page-break-inside: avoid;
-        margin-bottom: 1.25rem;
-        display: block;
-        width: 100%;
-    }
-
-    /* --- Efek Hover & Wrapper --- */
-    .content-clean-wrapper {
-        overflow: hidden;
-        border-radius: 0.75rem;
-        background: #f8f9fa;
-        display: block;
-    }
-
-    .content-clean-image {
-        display: block;
-        width: 100%;
-        height: auto;
-        transition: transform 0.35s ease;
-    }
-
-    .content-clean-wrapper:hover .content-clean-image {
-        transform: scale(1.05);
-    }
-</style> --}}

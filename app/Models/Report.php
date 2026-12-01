@@ -34,7 +34,7 @@ class Report extends Model
 
     public function content()
     {
-        return $this->belongsTo(Content::class, 'content_id');
+        return $this->belongsTo(Content::class, 'content_id')->withTrashed();
     }
 
     public function showcase()
