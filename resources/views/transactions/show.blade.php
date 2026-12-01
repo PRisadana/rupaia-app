@@ -165,8 +165,8 @@
                                                 Rp{{ number_format($item->price_snapshot, 0, ',', '.') }}
                                             </td>
                                             <td>
-                                                @if ($transaction->status === 'completed' && $transaction->payment_status === 'success' && $item->final_file_path)
-                                                    @if ($item->download_expires_at && now()->lte($item->download_expires_at))
+                                                @if ($transaction->status === 'completed' && $transaction->payment_status === 'success' && $item->download_expires_at)
+                                                    @if ($item->final_file_path && now()->lte($item->download_expires_at))
                                                         <a href="{{ route('transactions.items.download', [
                                                             'transaction' => $transaction,
                                                             'transactionItem' => $item,

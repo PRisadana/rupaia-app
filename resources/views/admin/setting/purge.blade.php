@@ -58,6 +58,8 @@
                                     content cannot be recovered.</li>
                                 <li>When OFF, contents are still archived, but no countdown is shown to buyers or sellers.
                                 </li>
+                                <li>Buyers' purchased files are deleted 2 days after their download period ends, including
+                                    bundle ZIPs.</li>
                             </ul>
                         </div>
 

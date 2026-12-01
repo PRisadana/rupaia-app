@@ -3,13 +3,15 @@
 namespace App\Services\Content;
 
 use App\Models\Content;
-use App\Support\PrivateStorage;
+use App\Services\Distribution\FinalFileCleanupService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
 class ContentPurgeService
 {
     private const SETTING_KEY = 'settings.auto_purge';
+
+    public function __construct(private FinalFileCleanupService $finalFiles) {}
 
     public function isEnabled(): bool
     {
@@ -62,14 +64,10 @@ class ContentPurgeService
 
     public function purge(Content $content): void
     {
-        $disk = PrivateStorage::disk();
-
         $content->transactionItems()
             ->whereNotNull('final_file_path')
-            ->each(function ($item) use ($disk) {
-                $disk->delete($item->final_file_path);
-                $item->update(['final_file_path' => null]);
-            });
+            ->get()
+            ->each(fn($item) => $this->finalFiles->delete($item));
 
         $content->forceDelete();
     }

@@ -11,3 +11,7 @@ Artisan::command('inspire', function () {
 Schedule::command('rupaia:purge-archived')
     ->dailyAt('03:00')
     ->withoutOverlapping();
+
+Schedule::command('rupaia:purge-expired-downloads')
+    ->dailyAt('03:30')
+    ->withoutOverlapping();
