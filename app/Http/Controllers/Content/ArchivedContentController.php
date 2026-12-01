@@ -7,10 +7,11 @@ use App\Models\Content;
 use App\Models\Folder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use App\Services\Content\ContentPurgeService;
 
 class ArchivedContentController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, ContentPurgeService $purger)
     {
         $contents = $request->user()->contents()
             ->onlyTrashed()
@@ -19,8 +20,9 @@ class ArchivedContentController extends Controller
             ->paginate(12);
 
         $folders = $request->user()->folders()->orderBy('folder_name')->get();
+        $purgeEnabled = $purger->isEnabled();
 
-        return view('dashboard.archive.index', compact('contents', 'folders'));
+        return view('dashboard.archive.index', compact('contents', 'folders', 'purgeEnabled'));
     }
 
     public function restore(Request $request, int $content)

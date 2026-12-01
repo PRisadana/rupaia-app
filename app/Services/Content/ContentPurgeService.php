@@ -5,12 +5,35 @@ namespace App\Services\Content;
 use App\Models\Content;
 use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 class ContentPurgeService
 {
+    private const SETTING_KEY = 'settings.auto_purge';
+
     public function isEnabled(): bool
     {
-        return (bool) config('marketplace.auto_purge_enabled');
+        $setting = Cache::get(self::SETTING_KEY);
+
+        return is_array($setting)
+            ? (bool) ($setting['enabled'] ?? false)
+            : (bool) config('marketplace.auto_purge_enabled');
+    }
+
+    public function setEnabled(bool $enabled, int $userId): void
+    {
+        Cache::forever(self::SETTING_KEY, [
+            'enabled' => $enabled,
+            'changed_by' => $userId,
+            'changed_at' => now()->toIso8601String(),
+        ]);
+    }
+
+    public function lastChange(): ?array
+    {
+        $setting = Cache::get(self::SETTING_KEY);
+
+        return is_array($setting) ? $setting : null;
     }
 
     public function eligible(): Builder

@@ -124,6 +124,14 @@
                     </div>
                     Tags
                 </a>
+
+                <a class="nav-link {{ request()->routeIs('admin.setting.*') ? 'active' : '' }}"
+                    href="{{ route('admin.setting.purge.edit') }}">
+                    <div class="sb-nav-link-icon d-inline-flex align-items-center">
+                        <i class="fi fi-rr-settings mt-1"></i>
+                    </div>
+                    Archive Purge
+                </a>
             </div>
         </div>
 
