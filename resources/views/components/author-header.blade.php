@@ -8,16 +8,16 @@
 </div>
 
 <ul class="nav nav-underline justify-content-center">
-    <li class="nav-item">
-        <a class="nav-link {{ $active === 'portfolio' ? 'active' : '' }}"
+    <li class="nav-item text-decoration-none ">
+        <a class="nav-link {{ $active === 'portfolio' ? 'active' : '' }} text-black"
             href="{{ route('authors.show', $user->id) }}">{{ $user->name }}'s Portfolio</a>
     </li>
-    <li class="nav-item">
-        <a class="nav-link {{ $active === 'content' ? 'active' : '' }}"
+    <li class="nav-item text-decoration-none ">
+        <a class="nav-link {{ $active === 'content' ? 'active' : '' }} text-black"
             href="{{ route('authors.show.published', $user->id) }}">Published Content</a>
     </li>
-    <li class="nav-item">
-        <a class="nav-link {{ $active === 'folders' ? 'active' : '' }}"
+    <li class="nav-item text-decoration-none ">
+        <a class="nav-link {{ $active === 'folders' ? 'active' : '' }} text-black"
             href="{{ route('authors.show.folders', $user->id) }}">Published Folders</a>
     </li>
 </ul>
