@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 use App\Support\PrivateStorage;
 use App\Services\Distribution\BundleZipService;
 use App\Services\Editing\EditingService;
-use App\Services\Content\ContentArchiveService;
+use App\Services\Archive\ContentArchiveService;
 use RuntimeException;
 use Carbon\Carbon;
 

@@ -1,10 +1,9 @@
 <?php
 
-namespace App\Services\Distribution;
+namespace App\Services\Archive;
 
 use App\Models\Content;
 use App\Models\TransactionItem;
-use App\Services\Content\ContentArchiveService;
 use App\Support\PrivateStorage;
 use Illuminate\Database\Eloquent\Builder;
 use RuntimeException;

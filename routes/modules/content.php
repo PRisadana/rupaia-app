@@ -2,9 +2,7 @@
 
 use App\Http\Controllers\Content\ContentController;
 use App\Http\Controllers\Content\TagController;
-use App\Http\Controllers\Distribution\SellerDownloadController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Content\ArchivedContentController;
 
 Route::middleware(['auth', 'seller'])->group(function () {
     Route::get('/dashboard/content', [ContentController::class, 'index'])->name('content.index');
@@ -24,12 +22,6 @@ Route::middleware(['auth', 'seller'])->group(function () {
     Route::post('/dashboard/folder/{folder}/content/batch/store', [ContentController::class, 'storeBatchFromFolder'])->name('content.folder.batch.store');
 
     Route::put('/dashboard/content/{content}/move', [ContentController::class, 'contentMove'])->name('content.move');
-
-    Route::get('/dashboard/content/archive', [ArchivedContentController::class, 'index'])->name('archive.index');
-    Route::post('/dashboard/content/{content}/restore', [ArchivedContentController::class, 'restore'])->whereNumber('content')->name('content.restore');
-    Route::delete('/dashboard/content/{content}/force', [ArchivedContentController::class, 'forceDestroy'])->whereNumber('content')->name('content.force-delete');
-
-    Route::get('/dashboard/content/{content}/download', [SellerDownloadController::class, 'content'])->withTrashed()->middleware('throttle:30,1')->name('content.download');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

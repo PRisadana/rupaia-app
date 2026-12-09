@@ -6,7 +6,6 @@ use App\Http\Controllers\Admin\AdminFolderController;
 use App\Http\Controllers\Admin\AdminShowcaseController;
 use App\Http\Controllers\Admin\AdminTransactionController;
 use App\Http\Controllers\Admin\UserController;
-use App\Http\Controllers\Admin\AdminPurgeSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
@@ -34,7 +33,4 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/transactions', [AdminTransactionController::class, 'index'])->name('transaction.index');
     Route::get('/transactions/{transaction}', [AdminTransactionController::class, 'show'])->name('transaction.show');
     Route::post('/transactions/{transaction}/sync-status', [AdminTransactionController::class, 'syncStatus'])->name('transaction.sync-status');
-
-    Route::get('/settings/purge', [AdminPurgeSettingController::class, 'edit'])->name('setting.purge.edit');
-    Route::patch('/settings/purge', [AdminPurgeSettingController::class, 'update'])->name('setting.purge.update');
 });

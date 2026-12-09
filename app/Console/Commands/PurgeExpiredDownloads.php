@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Content\ContentPurgeService;
-use App\Services\Distribution\FinalFileCleanupService;
+use App\Services\Archive\ContentPurgeService;
+use App\Services\Archive\FinalFileCleanupService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Throwable;

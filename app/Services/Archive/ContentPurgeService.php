@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Services\Content;
+namespace App\Services\Archive;
 
 use App\Models\Content;
-use App\Services\Distribution\FinalFileCleanupService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 

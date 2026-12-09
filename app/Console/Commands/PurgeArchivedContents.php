@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Services\Content\ContentPurgeService;
+use App\Services\Archive\ContentPurgeService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Log;
 use Throwable;
