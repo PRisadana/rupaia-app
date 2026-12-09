@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Content\ContentController;
 use App\Http\Controllers\Content\TagController;
-use App\Http\Controllers\Distribution\SellerDownloadController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'seller'])->group(function () {
@@ -23,8 +22,6 @@ Route::middleware(['auth', 'seller'])->group(function () {
     Route::post('/dashboard/folder/{folder}/content/batch/store', [ContentController::class, 'storeBatchFromFolder'])->name('content.folder.batch.store');
 
     Route::put('/dashboard/content/{content}/move', [ContentController::class, 'contentMove'])->name('content.move');
-
-    Route::get('/dashboard/content/{content}/download', [SellerDownloadController::class, 'content'])->withTrashed()->middleware('throttle:30,1')->name('content.download');
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
