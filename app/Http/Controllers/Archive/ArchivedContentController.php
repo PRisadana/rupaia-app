@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Content;
+namespace App\Http\Controllers\Archive;
 
 use App\Http\Controllers\Controller;
 use App\Models\Content;
 use App\Models\Folder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
-use App\Services\Content\ContentPurgeService;
+use App\Services\Archive\ContentPurgeService;
 use Illuminate\Support\Facades\Log;
 
 class ArchivedContentController extends Controller

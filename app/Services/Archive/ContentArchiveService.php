@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services\Content;
+namespace App\Services\Archive;
 
 use App\Models\CartItem;
 use App\Models\Content;

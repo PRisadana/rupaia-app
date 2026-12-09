@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Auth;
-use App\Services\Content\ContentArchiveService;
+use App\Services\Archive\ContentArchiveService;
 
 use App\Models\Content;
 use App\Models\Folder;

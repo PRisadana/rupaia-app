@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
 use App\Services\Distribution\FolderExportService;
-use App\Services\Content\ContentArchiveService;
+use App\Services\Archive\ContentArchiveService;
 
 class FolderController extends Controller
 {
