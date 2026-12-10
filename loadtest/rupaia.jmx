@@ -434,7 +434,7 @@
             </TestAction>
             <hashTree>
               <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="Tunda sampai giliran ramp-up" enabled="true">
-                <stringProp name="ConstantTimer.delay">${__groovy(Math.max(0L\, ${__P(mulai_ukur,0)}L + (${__threadNum} - 1) * ${__P(rampup,10)}000L / ${__P(pengguna_tetap,1)} - System.currentTimeMillis()))}</stringProp>
+                <stringProp name="ConstantTimer.delay">${__groovy(long t = ${__P(mulai_ukur,0)}L + ((${__threadNum} - 1) * ${__P(rampup,10)}000L).intdiv(${__P(pengguna_tetap,1)}) - System.currentTimeMillis(); t > 0 ? t : 0L)}</stringProp>
               </ConstantTimer>
               <hashTree/>
             </hashTree>
