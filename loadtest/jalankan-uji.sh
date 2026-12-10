@@ -45,6 +45,16 @@ case "$HALAMAN" in
   *) echo "Halaman tidak dikenal: '$HALAMAN'"; exit 1 ;;
 esac
 
+# Fase login terpisah (hanya halaman yang perlu login): semua pengguna login lebih dulu dengan
+# ramp-up sendiri, lalu menunggu sampai MULAI_UKUR; baru pada saat itu beban halaman dinaikkan
+# sesuai ramp-up skenario. Dengan begitu login tidak tumpang tindih dengan jendela ukur.
+FASE_LOGIN_ARG=""; DURASI_TOTAL=$DURASI
+if [ "$PERLU_LOGIN" = "true" ]; then
+  RAMPUP_LOGIN=$(( PENGGUNA / 5 )); [ "$RAMPUP_LOGIN" -lt 30 ] && RAMPUP_LOGIN=30   # sekitar 5 login per detik
+  MARGIN_LOGIN=${MARGIN_LOGIN:-45}                                                  # detik cadangan setelah pengguna terakhir mulai login
+  DURASI_TOTAL=$(( RAMPUP_LOGIN + MARGIN_LOGIN + DURASI + 5 ))
+fi
+
 # Prasyarat
 [ -x "$JMETER_HOME/bin/jmeter" ] || { echo "JMeter tidak ditemukan di $JMETER_HOME"; exit 1; }
 [ -f "$RENCANA" ] || { echo "Rencana uji tidak ditemukan: $RENCANA"; exit 1; }
@@ -109,7 +119,7 @@ awasi() {
     if [ "$(df --output=pcent / | tail -n 1 | tr -dc '0-9')" -gt "$BATAS_DISK" ]; then
       alasan="pemakaian disk > ${BATAS_DISK}%"; break; fi
     # 5) Pengujian melewati durasi rencana
-    if [ $(( $(date +%s) - mulai_detik )) -gt $(( DURASI + TOLERANSI_DURASI )) ]; then
+    if [ $(( $(date +%s) - mulai_detik )) -gt $(( DURASI_TOTAL + TOLERANSI_DURASI )) ]; then
       alasan="pengujian melewati durasi rencana + ${TOLERANSI_DURASI} detik"; break; fi
   done
   echo "$alasan" > "$DIR/HENTI.txt"
@@ -133,11 +143,17 @@ uptime > "$DIR/beban-sebelum.txt"
 vmstat -t 5 > "$DIR/vmstat.txt" &
 PID_VMSTAT=$!
 
+if [ "$PERLU_LOGIN" = "true" ]; then
+  MULAI_UKUR=$(( ( $(date +%s) + RAMPUP_LOGIN + MARGIN_LOGIN ) * 1000 ))   # epoch milidetik
+  FASE_LOGIN_ARG="-Jrampup_thread=$RAMPUP_LOGIN -Jdurasi_thread=$DURASI_TOTAL -Jmulai_ukur=$MULAI_UKUR"
+  echo "Fase login: ${PENGGUNA} pengguna login selama ${RAMPUP_LOGIN}s (+${MARGIN_LOGIN}s cadangan), lalu ukur ${DURASI}s"
+fi
 echo "Menjalankan: $HALAMAN, $SKENARIO ($PENGGUNA pengguna, ramp-up ${RAMPUP}s, durasi ${DURASI}s), label $LABEL"
+# shellcheck disable=SC2086  # FASE_LOGIN_ARG sengaja dipecah menjadi beberapa argumen
 "$JMETER_HOME/bin/jmeter" -n -t "$RENCANA" -l "$DIR/hasil.jtl" -j "$DIR/jmeter.log" \
   -Jhalaman="$HALAMAN" -Jperlu_login="$PERLU_LOGIN" \
   -Jpengguna_baru="$BARU" -Jpengguna_tetap="$TETAP" \
-  -Jrampup="$RAMPUP" -Jdurasi="$DURASI" > "$DIR/konsol.txt" 2>&1 &
+  -Jrampup="$RAMPUP" -Jdurasi="$DURASI" $FASE_LOGIN_ARG > "$DIR/konsol.txt" 2>&1 &
 PID_JMETER=$!
 
 sleep 5
@@ -168,6 +184,7 @@ if [ -f "$DIR/HENTI.txt" ]; then STATUS="DIHENTIKAN: $(cat "$DIR/HENTI.txt")"; K
 {
   echo "halaman=$HALAMAN"; echo "skenario=$SKENARIO"; echo "label=$LABEL"
   echo "pengguna=$PENGGUNA rampup=${RAMPUP}s durasi=${DURASI}s"
+  echo "fase_login=${RAMPUP_LOGIN:-tidak_ada} margin_login=${MARGIN_LOGIN:-tidak_ada} durasi_total=${DURASI_TOTAL}"
   echo "mulai=$MULAI selesai=$(date '+%F %T') kode_jmeter=$KODE"
   echo "status=$STATUS"
   echo "private_disk=$(grep -E '^RUPAIA_PRIVATE_DISK=' "$ENV_APP" | cut -d= -f2)"
