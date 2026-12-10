@@ -31,10 +31,13 @@ def main():
     label = LABEL[halaman]
 
     baris = []
+    login = []  # (waktu selesai, berhasil) untuk login awal halaman pembeli
     with open(jtl, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f):
             if r["label"] in label:
                 baris.append((int(r["timeStamp"]), int(r["elapsed"]), r["success"] == "true"))
+            elif r["label"] == "masuk-POST":
+                login.append((int(r["timeStamp"]) + int(r["elapsed"]), r["success"] == "true"))
     if not baris:
         sys.exit("Tidak ada sampel untuk halaman ini pada hasil.jtl")
 
@@ -56,6 +59,13 @@ def main():
         f"p90_ms={persentil(waktu, 90)} p95_ms={persentil(waktu, 95)} p99_ms={persentil(waktu, 99)}",
         f"throughput_per_detik={n / durasi:.2f}",
     ]
+    if login:  # login awal tidak ikut statistik halaman, tetapi dilaporkan agar tumpang tindihnya terlihat
+        telat = sum(1 for t, _ in login if t > awal + rampup * 1000)
+        hasil += [
+            f"login_berhasil={sum(1 for _, ok in login if ok)} login_gagal={sum(1 for _, ok in login if not ok)}",
+            f"login_selesai_setelah_jendela_stabil={telat}",
+            f"login_terakhir_selesai_detik_sebelum_awal={(awal - max(t for t, _ in login)) / 1000:.0f}",
+        ]
     teks = "\n".join(hasil)
     print(teks)
     if keluaran:
