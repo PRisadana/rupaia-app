@@ -7,6 +7,7 @@
 
 HASIL_DASAR=/root/loadtest/hasil
 BATAS_GAGAL=${BATAS_GAGAL:-50}   # % galat jendela stabil yang dianggap "sudah gagal" (angka awal, belum disepakati)
+                                 # BATAS_GAGAL=tanpa : ambang dimatikan, semua skenario dijalankan (rem darurat tetap aktif)
 URUTAN=(baseline peak highpeak stress spike)
 
 HALAMAN="${1:?Pemakaian: jalankan-tangga <halaman> [label]}"; LABEL="${2:-s3}"
@@ -37,7 +38,7 @@ for S in "${URUTAN[@]}"; do
 
   GALAT=$(grep '^galat_persen=' "$DIR/ringkasan-stabil.txt" | cut -d= -f2)
   printf '%s\tSELESAI\tgalat_stabil=%s%%\t%s\n' "$S" "${GALAT:-?}" "$DIR" >> "$CATATAN"
-  if [ -n "$GALAT" ] && awk -v g="$GALAT" -v b="$BATAS_GAGAL" 'BEGIN {exit !(g > b)}'; then
+  if [ "$BATAS_GAGAL" != "tanpa" ] && [ -n "$GALAT" ] && awk -v g="$GALAT" -v b="$BATAS_GAGAL" 'BEGIN {exit !(g > b)}'; then
     BERHENTI="skenario $S sudah gagal (galat ${GALAT}% > ${BATAS_GAGAL}%), beban lebih tinggi tidak dijalankan agar server tidak dibebani tanpa tambahan informasi"
   fi
 done
